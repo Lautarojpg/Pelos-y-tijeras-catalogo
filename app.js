@@ -4,12 +4,15 @@
   const STORAGE_PRODUCTS_KEY = "catalogo_productos_v1";
   const STORAGE_CART_KEY = "catalogo_carrito_v1";
   const STORAGE_PRICE_MODE_KEY = "catalogo_modo_precio_v1";
+  const STORAGE_ADMIN_SESSION_KEY = "catalogo_admin_auth_v1";
+  const ADMIN_PASSWORD_HASH = "3243b74924f4a5665fae22adf8e058c17025414452399fece393bb20d20ab3aa";
   const FALLBACK_IMAGE = "img/placeholder.svg";
 
   const state = {
     productos: [],
     carrito: {}, // { [productId]: cantidad }
     vistaActual: "cliente",
+    adminAuthenticated: sessionStorage.getItem(STORAGE_ADMIN_SESSION_KEY) === "1",
     modoPrecio: "minorista", // "minorista" | "mayorista"
     filtroCliente: "todos", // "todos" | "ofertas" | "stock"
     busquedaCliente: "",
@@ -86,6 +89,73 @@
     };
   }
 
+  function sha256(str) {
+    const bytes = new TextEncoder().encode(str);
+    const K = new Uint32Array([
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ]);
+    const H = new Uint32Array([
+      0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+      0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+    ]);
+    const bitLen = bytes.length * 8;
+    const padLen = ((bytes.length + 8) >> 6) + 1;
+    const blocks = new Uint32Array(padLen * 16);
+
+    for (let i = 0; i < bytes.length; i++) {
+      blocks[i >> 2] |= bytes[i] << (24 - (i & 3) * 8);
+    }
+    blocks[bytes.length >> 2] |= 0x80 << (24 - (bytes.length & 3) * 8);
+    blocks[blocks.length - 2] = Math.floor(bitLen / 0x100000000);
+    blocks[blocks.length - 1] = bitLen >>> 0;
+
+    const W = new Uint32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+
+    for (let i = 0; i < blocks.length; i += 16) {
+      for (let t = 0; t < 16; t++) W[t] = blocks[i + t];
+      for (let t = 16; t < 64; t++) {
+        const s0 = rotr(W[t - 15], 7) ^ rotr(W[t - 15], 18) ^ (W[t - 15] >>> 3);
+        const s1 = rotr(W[t - 2], 17) ^ rotr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+        W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let t = 0; t < 64; t++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const temp1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) >>> 0;
+        h = g;
+        g = f;
+        f = e;
+        e = (d + temp1) >>> 0;
+        d = c;
+        c = b;
+        b = a;
+        a = (temp1 + temp2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0;
+      H[1] = (H[1] + b) >>> 0;
+      H[2] = (H[2] + c) >>> 0;
+      H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0;
+      H[5] = (H[5] + f) >>> 0;
+      H[6] = (H[6] + g) >>> 0;
+      H[7] = (H[7] + h) >>> 0;
+    }
+
+    return Array.from(H, (v) => v.toString(16).padStart(8, "0")).join("");
+  }
+
   let toastTimer = null;
   function showToast(message) {
     const toast = $("#toast");
@@ -159,7 +229,7 @@
     } catch (error) {
       const alerta = $("#cliente-alerta-archivo");
       alerta.innerHTML =
-        "No se pudo leer <code>productos.json</code> automáticamente (esto ocurre si abrís el HTML directo con doble clic <code>file://</code>). Podés iniciar un servidor local, subirlo a GitHub Pages o importar <code>productos.json</code> desde la pestaña <strong>Administrador</strong>.";
+        "No se pudo leer <code>productos.json</code> automáticamente (esto ocurre si abrís el HTML directo con doble clic <code>file://</code>). Podés iniciar un servidor local o subirlo a GitHub Pages.";
       alerta.classList.remove("hidden");
     }
 
@@ -464,6 +534,12 @@
   }
 
   function renderAdmin() {
+    if (!state.adminAuthenticated) {
+      $("#admin-stats").innerHTML = "";
+      $("#admin-tbody").innerHTML = "";
+      return;
+    }
+
     const total = state.productos.length;
     const activos = state.productos.filter((p) => !isLogicallyDeleted(p)).length;
     const eliminados = total - activos;
@@ -640,6 +716,7 @@
   }
 
   function openProductFormModal(productId = null) {
+    if (!state.adminAuthenticated) return;
     const isEdit = productId !== null;
     const prod = isEdit ? state.productos.find((p) => p.id === productId) : null;
 
@@ -673,9 +750,107 @@
     };
   }
 
+  // ==================== ACCESO Y VISTAS ADMIN ====================
+  function isAdminUrlRequested() {
+    const hashMatch = window.location.hash.toLowerCase() === "#admin";
+    const queryMatch = new URLSearchParams(window.location.search).has("admin");
+    return hashMatch || queryMatch;
+  }
+
+  function clearAdminUrlFlag() {
+    const url = new URL(window.location.href);
+    let changed = false;
+    if (url.hash.toLowerCase() === "#admin") {
+      url.hash = "";
+      changed = true;
+    }
+    if (url.searchParams.has("admin")) {
+      url.searchParams.delete("admin");
+      changed = true;
+    }
+    if (changed) {
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  }
+
+  function setView(view) {
+    if (view === "admin" && !state.adminAuthenticated) {
+      openAdminLoginModal();
+      return;
+    }
+
+    state.vistaActual = view;
+    $("#vista-cliente").classList.toggle("hidden", view !== "cliente");
+    $("#vista-admin").classList.toggle("hidden", view !== "admin");
+    if (view === "admin") {
+      renderAdmin();
+    }
+    renderCarrito();
+  }
+
+  function openAdminLoginModal() {
+    if (state.adminAuthenticated) {
+      setView("admin");
+      return;
+    }
+    const input = $("#campo-admin-password");
+    const err = $("#admin-login-error");
+    input.value = "";
+    err.textContent = "";
+    err.classList.add("hidden");
+    $("#modal-admin-login").classList.remove("hidden");
+    requestAnimationFrame(() => input.focus());
+  }
+
+  function closeAdminLoginModal() {
+    $("#modal-admin-login").classList.add("hidden");
+    $("#campo-admin-password").value = "";
+    $("#admin-login-error").classList.add("hidden");
+  }
+
+  function requestAdminAccess() {
+    if (state.adminAuthenticated) {
+      setView("admin");
+    } else {
+      openAdminLoginModal();
+    }
+  }
+
+  function handleAdminLoginSubmit(event) {
+    event.preventDefault();
+    const input = $("#campo-admin-password");
+    const err = $("#admin-login-error");
+
+    if (sha256(input.value) === ADMIN_PASSWORD_HASH) {
+      state.adminAuthenticated = true;
+      sessionStorage.setItem(STORAGE_ADMIN_SESSION_KEY, "1");
+      closeAdminLoginModal();
+      setView("admin");
+      showToast("Acceso concedido");
+      return;
+    }
+
+    err.textContent = "Contraseña incorrecta";
+    err.classList.remove("hidden");
+    input.focus();
+    input.select();
+  }
+
+  function logoutAdmin() {
+    state.adminAuthenticated = false;
+    sessionStorage.removeItem(STORAGE_ADMIN_SESSION_KEY);
+    closeProductFormModal();
+    $("#admin-stats").innerHTML = "";
+    $("#admin-tbody").innerHTML = "";
+    clearAdminUrlFlag();
+    setView("cliente");
+    showToast("Sesión de administrador cerrada");
+  }
+
   // ==================== ACCIONES ADMIN ====================
   function saveProductFromForm(event) {
     event.preventDefault();
+    if (!state.adminAuthenticated) return;
 
     const idVal = $("#campo-id").value.trim();
     const isEdit = idVal !== "";
@@ -725,6 +900,7 @@
   }
 
   function toggleLogicalDelete(productId, deletedFlag) {
+    if (!state.adminAuthenticated) return;
     const prod = state.productos.find((p) => p.id === productId);
     if (!prod) return;
 
@@ -741,6 +917,7 @@
   }
 
   function exportProductsJson() {
+    if (!state.adminAuthenticated) return;
     const jsonString = JSON.stringify(state.productos, null, 2);
     const blob = new Blob([jsonString], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -755,7 +932,7 @@
   }
 
   function importProductsJson(file) {
-    if (!file) return;
+    if (!state.adminAuthenticated || !file) return;
     const reader = new FileReader();
     reader.onload = () => {
       try {
@@ -777,6 +954,7 @@
   }
 
   async function resetToOriginalJson() {
+    if (!state.adminAuthenticated) return;
     try {
       const fresh = await fetchProductsFromJson();
       localStorage.removeItem(STORAGE_PRODUCTS_KEY);
@@ -819,16 +997,52 @@
 
   // ==================== EVENTOS ====================
   function bindEvents() {
-    // Cambio de vista (Cliente / Administrador)
-    $$(".nav-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        state.vistaActual = tab.dataset.view;
-        $$(".nav-tab").forEach((t) => t.classList.toggle("active", t === tab));
-        $("#vista-cliente").classList.toggle("hidden", state.vistaActual !== "cliente");
-        $("#vista-admin").classList.toggle("hidden", state.vistaActual !== "admin");
-        renderCarrito();
-      });
+    // Acceso oculto a Administrador: 5 clics rápidos en el logo
+    let brandTapCount = 0;
+    let brandTapTimer = null;
+    $("#brand-trigger").addEventListener("click", () => {
+      brandTapCount += 1;
+      clearTimeout(brandTapTimer);
+      if (brandTapCount >= 5) {
+        brandTapCount = 0;
+        requestAdminAccess();
+        return;
+      }
+      brandTapTimer = setTimeout(() => {
+        brandTapCount = 0;
+      }, 2000);
     });
+
+    // Atajo oculto (Alt + Shift + A) y hash #admin
+    document.addEventListener("keydown", (e) => {
+      if (e.altKey && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        requestAdminAccess();
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      if (isAdminUrlRequested()) {
+        requestAdminAccess();
+      }
+    });
+
+    // Modal login administrador
+    $("#form-admin-login").addEventListener("submit", handleAdminLoginSubmit);
+    $("#btn-cerrar-admin-login").addEventListener("click", closeAdminLoginModal);
+    $("#btn-cancelar-admin-login").addEventListener("click", closeAdminLoginModal);
+    $("#modal-admin-login").addEventListener("click", (e) => {
+      if (e.target === $("#modal-admin-login")) closeAdminLoginModal();
+    });
+    $("#campo-admin-password").addEventListener("input", () => {
+      $("#admin-login-error").classList.add("hidden");
+    });
+
+    $("#btn-volver-catalogo").addEventListener("click", () => {
+      clearAdminUrlFlag();
+      setView("cliente");
+    });
+    $("#btn-cerrar-sesion-admin").addEventListener("click", logoutAdmin);
 
     // Cambio de lista de precios (Minorista / Mayorista)
     $$("[data-price-mode]").forEach((btn) => {
@@ -962,6 +1176,7 @@
       if (e.key !== "Escape") return;
       closeDetailModal();
       closeProductFormModal();
+      closeAdminLoginModal();
       closeCartDrawer();
     });
   }
@@ -969,5 +1184,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     bindEvents();
     initData();
+    if (isAdminUrlRequested()) {
+      requestAdminAccess();
+    }
   });
 })();

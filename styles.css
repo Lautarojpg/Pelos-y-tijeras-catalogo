@@ -1005,6 +1005,17 @@ code {
   max-width: 640px;
 }
 
+.modal-auth {
+  max-width: 400px;
+}
+
+.form-error {
+  margin: 0.25rem 0 0;
+  color: var(--danger);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
 .modal-close {
   position: absolute;
   top: 0.85rem;

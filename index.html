@@ -10,22 +10,13 @@
   <!-- Encabezado principal -->
   <header class="header">
     <div class="container header-inner">
-      <div class="brand">
+      <div class="brand" id="brand-trigger">
         <span class="brand-mark" aria-hidden="true">AB</span>
         <div>
           <h1 class="brand-title">Almacén Botánico</h1>
           <p class="brand-subtitle">Catálogo minorista y mayorista</p>
         </div>
       </div>
-
-      <nav class="nav-tabs" aria-label="Modos de vista">
-        <button id="tab-cliente" class="nav-tab active" type="button" data-view="cliente">
-          Ver Catálogo
-        </button>
-        <button id="tab-admin" class="nav-tab" type="button" data-view="admin">
-          Administrador
-        </button>
-      </nav>
 
       <button id="btn-abrir-carrito" class="cart-trigger" type="button" aria-label="Abrir mi selección">
         <span class="cart-trigger-icon" aria-hidden="true">🛒</span>
@@ -103,6 +94,12 @@
           </label>
           <button id="btn-reset-json" class="btn btn-ghost" type="button" title="Descartar cambios locales y recargar productos.json">
             Restaurar original
+          </button>
+          <button id="btn-volver-catalogo" class="btn btn-outline" type="button">
+            Volver al catálogo
+          </button>
+          <button id="btn-cerrar-sesion-admin" class="btn btn-danger-outline" type="button">
+            Cerrar sesión
           </button>
         </div>
       </div>
@@ -343,6 +340,34 @@
         <div class="form-footer">
           <button id="btn-cancelar-form" class="btn btn-ghost" type="button">Cancelar</button>
           <button class="btn btn-primary" type="submit">Guardar producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ACCESO ADMINISTRADOR ==================== -->
+  <div id="modal-admin-login" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-login-titulo">
+    <div class="modal-card modal-auth">
+      <div class="modal-header">
+        <h3 id="admin-login-titulo">Acceso restringido</h3>
+        <button id="btn-cerrar-admin-login" class="icon-btn" type="button" aria-label="Cerrar acceso">&times;</button>
+      </div>
+      <form id="form-admin-login" class="product-form" autocomplete="off">
+        <div class="form-group">
+          <label for="campo-admin-password">Contraseña</label>
+          <input
+            id="campo-admin-password"
+            class="input"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Ingresá la contraseña"
+          >
+          <p id="admin-login-error" class="form-error hidden" role="alert"></p>
+        </div>
+        <div class="form-footer">
+          <button id="btn-cancelar-admin-login" class="btn btn-ghost" type="button">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Ingresar</button>
         </div>
       </form>
     </div>
