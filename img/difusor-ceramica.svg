@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4F1EC"/>
+      <stop offset="100%" stop-color="#E4DDD3"/>
+    </linearGradient>
+    <linearGradient id="ceramic" x1="130" y1="150" x2="270" y2="315" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF8F4"/>
+      <stop offset="65%" stop-color="#E8E1D5"/>
+      <stop offset="100%" stop-color="#CFC6B6"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="200" y1="50" x2="200" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg2)"/>
+  <!-- Pedestal -->
+  <rect x="85" y="305" width="230" height="22" rx="6" fill="#D5CCB9"/>
+  <ellipse cx="200" cy="305" rx="76" ry="12" fill="#B8AF9C"/>
+  <!-- Mist plume -->
+  <path d="M200 128C194 108 208 92 198 72C191 58 202 48 204 42" stroke="url(#mist)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M192 124C184 106 196 92 186 76" stroke="url(#mist)" stroke-width="5" stroke-linecap="round"/>
+  <!-- Diffuser body -->
+  <path d="M188 124H212L222 146C254 158 272 190 272 232C272 276 244 304 200 304C156 304 128 276 128 232C128 190 146 158 178 146L188 124Z" fill="url(#ceramic)"/>
+  <!-- Warm ambient light ring -->
+  <rect x="136" y="274" width="128" height="6" rx="3" fill="#F1B866" opacity="0.85"/>
+  <!-- Subtle ceramic texture highlight -->
+  <path d="M148 192C143 212 143 242 152 262" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+  <!-- Power touch button -->
+  <circle cx="200" cy="245" r="7" stroke="#A69D8D" stroke-width="2" fill="none"/>
+</svg>

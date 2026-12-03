@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F9F4EE"/>
+      <stop offset="100%" stop-color="#EADFD2"/>
+    </linearGradient>
+    <linearGradient id="terracotta" x1="125" y1="150" x2="275" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D47A58"/>
+      <stop offset="60%" stop-color="#B95B3B"/>
+      <stop offset="100%" stop-color="#8E3E24"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg3)"/>
+  <ellipse cx="204" cy="316" rx="84" ry="15" fill="#CBBCAE" opacity="0.7"/>
+  <!-- Wooden lid leaned beside -->
+  <ellipse cx="288" cy="296" rx="38" ry="18" fill="#8D6445"/>
+  <ellipse cx="288" cy="291" rx="38" ry="16" fill="#B3835E"/>
+  <!-- Candle jar -->
+  <path d="M126 164H274V298C274 309 241 316 200 316C159 316 126 309 126 298V164Z" fill="url(#terracotta)"/>
+  <!-- Soy wax rim & top -->
+  <ellipse cx="200" cy="164" rx="74" ry="18" fill="#BA6041"/>
+  <ellipse cx="200" cy="164" rx="64" ry="13" fill="#F5EEDB"/>
+  <!-- Wick & flame -->
+  <rect x="198" y="144" width="4" height="18" rx="2" fill="#3D3128"/>
+  <path d="M200 108C208 122 210 136 200 144C190 136 192 122 200 108Z" fill="#F4A336"/>
+  <path d="M200 120C204 128 205 137 200 142C195 137 196 128 200 120Z" fill="#FFF3B0"/>
+  <!-- Label -->
+  <rect x="155" y="210" width="90" height="62" rx="4" fill="#FAF6EE"/>
+  <rect x="172" y="226" width="56" height="5" rx="2.5" fill="#2C2621"/>
+  <rect x="168" y="238" width="64" height="3" rx="1.5" fill="#8D7F71"/>
+  <rect x="180" y="248" width="40" height="3" rx="1.5" fill="#8D7F71"/>
+</svg>

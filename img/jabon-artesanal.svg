@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6F3EC"/>
+      <stop offset="100%" stop-color="#E6DFD2"/>
+    </linearGradient>
+    <linearGradient id="soap1" x1="105" y1="200" x2="295" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EDE1CA"/>
+      <stop offset="100%" stop-color="#D2C09F"/>
+    </linearGradient>
+    <linearGradient id="soap2" x1="120" y1="130" x2="275" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C8CEAE"/>
+      <stop offset="100%" stop-color="#9CA67C"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg4)"/>
+  <!-- Travertine stone slab -->
+  <rect x="70" y="286" width="260" height="32" rx="8" fill="#D9D0C1"/>
+  <!-- Bottom soap bar -->
+  <rect x="108" y="218" width="184" height="68" rx="14" fill="url(#soap1)"/>
+  <rect x="108" y="218" width="184" height="14" rx="7" fill="#F5ECE0" opacity="0.65"/>
+  <!-- Oat speckles -->
+  <circle cx="136" cy="252" r="3" fill="#A68B64"/>
+  <circle cx="158" cy="264" r="2.5" fill="#A68B64"/>
+  <circle cx="242" cy="248" r="3" fill="#A68B64"/>
+  <circle cx="264" cy="266" r="2" fill="#A68B64"/>
+  <!-- Top soap bar tilted slightly -->
+  <g transform="rotate(-6 200 175)">
+    <rect x="114" y="138" width="172" height="66" rx="14" fill="url(#soap2)"/>
+    <rect x="114" y="138" width="172" height="12" rx="6" fill="#DCE1C8" opacity="0.6"/>
+    <!-- Kraft paper band -->
+    <rect x="168" y="136" width="64" height="70" rx="2" fill="#E8D8BC"/>
+    <rect x="180" y="160" width="40" height="4" rx="2" fill="#3D3830"/>
+    <rect x="185" y="170" width="30" height="3" rx="1.5" fill="#7D7261"/>
+  </g>
+</svg>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Almacén Botánico — Catálogo de Productos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Encabezado principal -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">AB</span>
+        <div>
+          <h1 class="brand-title">Almacén Botánico</h1>
+          <p class="brand-subtitle">Catálogo minorista y mayorista</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Modos de vista">
+        <button id="tab-cliente" class="nav-tab active" type="button" data-view="cliente">
+          Ver Catálogo
+        </button>
+        <button id="tab-admin" class="nav-tab" type="button" data-view="admin">
+          Administrador
+        </button>
+      </nav>
+
+      <button id="btn-abrir-carrito" class="cart-trigger" type="button" aria-label="Abrir mi selección">
+        <span class="cart-trigger-icon" aria-hidden="true">🛒</span>
+        <span class="cart-trigger-label">Mi Selección</span>
+        <span id="header-cart-count" class="badge-count">0</span>
+        <span id="header-cart-total" class="cart-trigger-total">$0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== VISTA CLIENTE ==================== -->
+    <section id="vista-cliente" class="view active">
+      <div class="hero-bar">
+        <div>
+          <h2>Nuestros Productos</h2>
+          <p>Seleccioná los artículos que necesitás y consultá al instante el precio final de tu pedido.</p>
+        </div>
+        <div class="price-mode-box" role="group" aria-label="Tipo de precio">
+          <span class="price-mode-label">Lista de precios:</span>
+          <div class="segmented-control">
+            <button id="mode-minorista" class="seg-btn active" type="button" data-price-mode="minorista">
+              Minorista
+            </button>
+            <button id="mode-mayorista" class="seg-btn" type="button" data-price-mode="mayorista">
+              Mayorista
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input
+            id="cliente-buscar"
+            type="search"
+            class="input"
+            placeholder="Buscar por nombre o descripción..."
+            aria-label="Buscar productos"
+          >
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filtros rápidos">
+          <button class="pill active" type="button" data-filter="todos">Todos</button>
+          <button class="pill" type="button" data-filter="ofertas">En oferta</button>
+          <button class="pill" type="button" data-filter="stock">Con stock</button>
+        </div>
+      </div>
+
+      <div id="cliente-alerta-archivo" class="alert-box hidden"></div>
+
+      <div id="grid-productos" class="products-grid" aria-live="polite"></div>
+
+      <div id="cliente-vacio" class="empty-state hidden">
+        <p>No se encontraron productos que coincidan con tu búsqueda.</p>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA ADMINISTRADOR ==================== -->
+    <section id="vista-admin" class="view hidden">
+      <div class="admin-header">
+        <div>
+          <h2>Panel de Administrador</h2>
+          <p>Agregá nuevos productos, editá sus datos o aplicá eliminación lógica (<code>eliminado: "si" / "no"</code>).</p>
+        </div>
+        <div class="admin-actions">
+          <button id="btn-nuevo-producto" class="btn btn-primary" type="button">
+            + Agregar Producto
+          </button>
+          <button id="btn-exportar-json" class="btn btn-secondary" type="button">
+            Descargar productos.json
+          </button>
+          <label class="btn btn-outline file-btn">
+            Importar JSON
+            <input id="input-importar-json" type="file" accept=".json,application/json" hidden>
+          </label>
+          <button id="btn-reset-json" class="btn btn-ghost" type="button" title="Descartar cambios locales y recargar productos.json">
+            Restaurar original
+          </button>
+        </div>
+      </div>
+
+      <div class="info-banner">
+        <strong>Modo estático para GitHub Pages:</strong> los cambios se guardan automáticamente en este navegador (<code>localStorage</code>). Para publicarlos en tu repositorio de GitHub, hacé clic en <strong>Descargar productos.json</strong> y reemplazá el archivo en tu proyecto.
+      </div>
+
+      <div id="admin-stats" class="stats-grid"></div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input
+            id="admin-buscar"
+            type="search"
+            class="input"
+            placeholder="Filtrar productos en el panel..."
+            aria-label="Filtrar productos en administrador"
+          >
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filtrar por estado">
+          <button class="pill active" type="button" data-admin-filter="todos">Todos</button>
+          <button class="pill" type="button" data-admin-filter="activos">Activos ("no")</button>
+          <button class="pill" type="button" data-admin-filter="eliminados">Eliminados ("si")</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>P. Unidad</th>
+              <th>P. Mayorista</th>
+              <th>P. Oferta</th>
+              <th>Stock</th>
+              <th>Estado (eliminado)</th>
+              <th class="th-actions">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="admin-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="admin-vacio" class="empty-state hidden">
+        <p>No hay productos para mostrar con este filtro.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra flotante inferior cuando hay productos seleccionados en vista cliente -->
+  <div id="floating-summary" class="floating-summary hidden">
+    <div class="container floating-summary-inner">
+      <div>
+        <span id="floating-count" class="floating-count">0 productos</span>
+        <span class="floating-sep">·</span>
+        <span>Precio final (<span id="floating-mode-label">Minorista</span>):</span>
+        <strong id="floating-total" class="floating-total">$0</strong>
+      </div>
+      <button id="btn-ver-resumen-flotante" class="btn btn-primary btn-sm" type="button">
+        Ver mi selección
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER DE SELECCIÓN / CARRITO ==================== -->
+  <div id="drawer-backdrop" class="backdrop hidden"></div>
+  <aside id="carrito-drawer" class="drawer hidden" aria-label="Resumen de selección">
+    <div class="drawer-header">
+      <div>
+        <h3>Tu Selección</h3>
+        <p class="drawer-subtitle">Calculá el precio final de tu compra</p>
+      </div>
+      <button id="btn-cerrar-carrito" class="icon-btn" type="button" aria-label="Cerrar panel">&times;</button>
+    </div>
+
+    <div class="drawer-mode-bar">
+      <span>Aplicar precios:</span>
+      <div class="segmented-control segmented-sm">
+        <button id="drawer-mode-minorista" class="seg-btn active" type="button" data-price-mode="minorista">
+          Minorista
+        </button>
+        <button id="drawer-mode-mayorista" class="seg-btn" type="button" data-price-mode="mayorista">
+          Mayorista
+        </button>
+      </div>
+    </div>
+
+    <div id="carrito-lista" class="drawer-body"></div>
+
+    <div id="carrito-footer" class="drawer-footer">
+      <div class="summary-rows">
+        <div class="summary-row">
+          <span>Unidades seleccionadas</span>
+          <span id="resumen-unidades">0</span>
+        </div>
+        <div class="summary-row">
+          <span>Subtotal precio de lista</span>
+          <span id="resumen-lista">$0</span>
+        </div>
+        <div id="row-ahorro" class="summary-row savings hidden">
+          <span>Ahorro aplicado</span>
+          <span id="resumen-ahorro">-$0</span>
+        </div>
+        <div class="summary-row total">
+          <span>Precio Final</span>
+          <strong id="resumen-final">$0</strong>
+        </div>
+      </div>
+
+      <div class="drawer-actions">
+        <button id="btn-copiar-pedido" class="btn btn-primary btn-full" type="button">
+          Copiar resumen del pedido
+        </button>
+        <button id="btn-vaciar-carrito" class="btn btn-outline btn-full" type="button">
+          Vaciar selección
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MODAL DETALLE DE PRODUCTO ==================== -->
+  <div id="modal-detalle" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detalle-nombre">
+    <div class="modal-card modal-detail">
+      <button id="btn-cerrar-detalle" class="icon-btn modal-close" type="button" aria-label="Cerrar detalle">&times;</button>
+      <div class="detail-layout">
+        <div class="detail-media">
+          <img id="detalle-img" src="img/placeholder.svg" alt="">
+        </div>
+        <div class="detail-info">
+          <div id="detalle-badges" class="card-badges"></div>
+          <h3 id="detalle-nombre"></h3>
+          <p id="detalle-descripcion" class="detail-desc"></p>
+
+          <div class="detail-prices">
+            <div class="price-item">
+              <span class="price-label">Precio por unidad</span>
+              <strong id="detalle-precio-unidad"></strong>
+            </div>
+            <div id="detalle-oferta-wrap" class="price-item offer hidden">
+              <span class="price-label">Precio de oferta</span>
+              <strong id="detalle-precio-oferta"></strong>
+            </div>
+            <div class="price-item wholesale">
+              <span class="price-label">Precio mayorista</span>
+              <strong id="detalle-precio-mayorista"></strong>
+            </div>
+          </div>
+
+          <p id="detalle-stock" class="detail-stock"></p>
+
+          <div id="detalle-modo-uso-box" class="usage-box hidden">
+            <h4>Modo de uso</h4>
+            <p id="detalle-modo-uso"></p>
+          </div>
+
+          <div id="detalle-accion" class="detail-action"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL FORMULARIO ADMIN (AGREGAR / EDITAR) ==================== -->
+  <div id="modal-producto" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="form-modal-titulo">
+    <div class="modal-card modal-form">
+      <div class="modal-header">
+        <h3 id="form-modal-titulo">Agregar producto</h3>
+        <button id="btn-cerrar-form" class="icon-btn" type="button" aria-label="Cerrar formulario">&times;</button>
+      </div>
+
+      <form id="form-producto" class="product-form">
+        <input type="hidden" id="campo-id">
+
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label for="campo-nombre">Nombre del producto *</label>
+            <input id="campo-nombre" class="input" type="text" required placeholder="Ej: Sérum Facial Botánico">
+          </div>
+
+          <div class="form-group span-2">
+            <label for="campo-descripcion">Descripción *</label>
+            <textarea id="campo-descripcion" class="input textarea" rows="3" required placeholder="Describí brevemente el producto..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="campo-precio-unidad">Precio por unidad ($) *</label>
+            <input id="campo-precio-unidad" class="input" type="number" min="0" step="0.01" required placeholder="0">
+          </div>
+
+          <div class="form-group">
+            <label for="campo-precio-mayorista">Precio mayorista ($) *</label>
+            <input id="campo-precio-mayorista" class="input" type="number" min="0" step="0.01" required placeholder="0">
+          </div>
+
+          <div class="form-group">
+            <label for="campo-stock">Stock disponible *</label>
+            <input id="campo-stock" class="input" type="number" min="0" step="1" required placeholder="0">
+          </div>
+
+          <div class="form-group">
+            <label for="campo-eliminado">Eliminado lógico *</label>
+            <select id="campo-eliminado" class="input">
+              <option value="no">No (visible en catálogo)</option>
+              <option value="si">Sí (oculto al cliente)</option>
+            </select>
+          </div>
+
+          <div class="form-group span-2">
+            <label for="campo-imagen">Imagen (ruta en carpeta <code>img/</code> o URL) *</label>
+            <div class="image-input-row">
+              <input id="campo-imagen" class="input" type="text" required placeholder="img/mi-producto.svg">
+              <label class="btn btn-outline btn-sm file-btn">
+                Subir archivo
+                <input id="campo-imagen-file" type="file" accept="image/*" hidden>
+              </label>
+            </div>
+            <div class="image-preview-row">
+              <img id="preview-imagen" src="img/placeholder.svg" alt="Vista previa">
+              <span class="hint">Podés escribir una ruta local como <code>img/archivo.png</code> o cargar una imagen desde tu dispositivo.</span>
+            </div>
+          </div>
+
+          <div class="form-divider span-2">
+            <span>Campos opcionales</span>
+          </div>
+
+          <div class="form-group">
+            <label for="campo-precio-oferta">Precio de oferta ($) <small>(opcional)</small></label>
+            <input id="campo-precio-oferta" class="input" type="number" min="0" step="0.01" placeholder="Dejar vacío si no hay oferta">
+          </div>
+
+          <div class="form-group span-2">
+            <label for="campo-modo-uso">Modo de uso <small>(opcional)</small></label>
+            <textarea id="campo-modo-uso" class="input textarea" rows="2" placeholder="Indicaciones o modo de uso (opcional)"></textarea>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <button id="btn-cancelar-form" class="btn btn-ghost" type="button">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notificación Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Almacén Botánico — Catálogo estático HTML/CSS/JS listo para GitHub Pages</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

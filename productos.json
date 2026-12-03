@@ -1,0 +1,86 @@
+[
+  {
+    "id": 1,
+    "nombre": "Sérum Facial Botánico Niacinamide",
+    "descripcion": "Fórmula concentrada con extracto de té verde y ácido hialurónico para hidratar, equilibrar e iluminar la piel diaria.",
+    "precio_unidad": 14500,
+    "precio_mayorista": 11200,
+    "stock": 28,
+    "imagen": "img/serum-botanico.svg",
+    "eliminado": "no",
+    "precio_oferta": 12400,
+    "modo_uso": "Aplicar 3 a 4 gotas sobre el rostro limpio por la mañana y por la noche antes de la crema hidratante, masajeando suavemente hasta su absorción."
+  },
+  {
+    "id": 2,
+    "nombre": "Difusor Ultrasónico de Cerámica",
+    "descripcion": "Difusor minimalista en cerámica mate con luz cálida ambiental y temporizador automático para aromatizar espacios.",
+    "precio_unidad": 32000,
+    "precio_mayorista": 25500,
+    "stock": 14,
+    "imagen": "img/difusor-ceramica.svg",
+    "eliminado": "no",
+    "precio_oferta": null,
+    "modo_uso": "Llenar el depósito con 150 ml de agua filtrada, agregar 5 gotas de aceite esencial y presionar el botón de encendido para bruma continua."
+  },
+  {
+    "id": 3,
+    "nombre": "Vela de Soja Cedro & Vainilla",
+    "descripcion": "Vela artesanal vertida a mano en envase de terracota reutilizable con mecha de algodón y 45 horas de duración.",
+    "precio_unidad": 9800,
+    "precio_mayorista": 7600,
+    "stock": 35,
+    "imagen": "img/vela-soja.svg",
+    "eliminado": "no",
+    "precio_oferta": 8500,
+    "modo_uso": "Recortar la mecha a 5 mm antes de cada encendido y dejar derretir toda la superficie superior en el primer uso para evitar túneles."
+  },
+  {
+    "id": 4,
+    "nombre": "Dúo de Jabones Avena & Oliva",
+    "descripcion": "Jabones naturales saponificados en frío con aceite de oliva virgen extra y avena coloidal calmante para pieles sensibles.",
+    "precio_unidad": 5400,
+    "precio_mayorista": 4100,
+    "stock": 50,
+    "imagen": "img/jabon-artesanal.svg",
+    "eliminado": "no",
+    "precio_oferta": null,
+    "modo_uso": "Frotar sobre la piel húmeda hasta generar espuma cremosa y enjuagar con agua tibia. Conservar en jabonera drenante."
+  },
+  {
+    "id": 5,
+    "nombre": "Botella Térmica Acero Sage 750ml",
+    "descripcion": "Botella de doble pared aislante en acero inoxidable 18/8. Mantiene bebidas frías hasta 24 hs y calientes hasta 12 hs.",
+    "precio_unidad": 18900,
+    "precio_mayorista": 14800,
+    "stock": 19,
+    "imagen": "img/botella-termica.svg",
+    "eliminado": "no",
+    "precio_oferta": 16200,
+    "modo_uso": "Lavar con agua tibia y detergente suave antes del primer uso. No apta para microondas ni congelador."
+  },
+  {
+    "id": 6,
+    "nombre": "Tote Bag Lona Orgánica",
+    "descripcion": "Bolso de uso diario confeccionado en lona de algodón orgánico de alto gramaje con correas reforzadas y bolsillo interno.",
+    "precio_unidad": 11500,
+    "precio_mayorista": 8900,
+    "stock": 22,
+    "imagen": "img/tote-organica.svg",
+    "eliminado": "no",
+    "precio_oferta": null,
+    "modo_uso": ""
+  },
+  {
+    "id": 7,
+    "nombre": "Bruma Textil Lavanda (Edición Anterior)",
+    "descripcion": "Spray aromatizante para sábanas y cortinas a base de lavanda francesa. Producto de ejemplo con eliminación lógica activa.",
+    "precio_unidad": 7200,
+    "precio_mayorista": 5500,
+    "stock": 0,
+    "imagen": "img/placeholder.svg",
+    "eliminado": "si",
+    "precio_oferta": null,
+    "modo_uso": "Rociar a 30 cm de distancia sobre telas limpias."
+  }
+]

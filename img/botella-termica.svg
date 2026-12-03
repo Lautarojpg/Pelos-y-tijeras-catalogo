@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F3EE"/>
+      <stop offset="100%" stop-color="#E2DFD7"/>
+    </linearGradient>
+    <linearGradient id="sage" x1="150" y1="120" x2="250" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7B9986"/>
+      <stop offset="55%" stop-color="#587765"/>
+      <stop offset="100%" stop-color="#3E5849"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg5)"/>
+  <ellipse cx="204" cy="332" rx="62" ry="12" fill="#C4C0B6" opacity="0.8"/>
+  <!-- Handle loop -->
+  <path d="M180 62C180 50 220 50 220 62" stroke="#2D322E" stroke-width="6" stroke-linecap="round"/>
+  <!-- Cap -->
+  <rect x="176" y="64" width="48" height="30" rx="5" fill="#2D322E"/>
+  <!-- Steel collar -->
+  <rect x="179" y="94" width="42" height="10" fill="#D2D5D3"/>
+  <!-- Bottle body -->
+  <path d="M178 104H222C226 116 248 124 248 148V310C248 322 238 330 226 330H174C162 330 152 322 152 310V148C152 124 174 116 178 104Z" fill="url(#sage)"/>
+  <!-- Matte highlight -->
+  <rect x="164" y="142" width="12" height="172" rx="6" fill="#FFFFFF" opacity="0.2"/>
+  <!-- Minimalist embossed mark -->
+  <circle cx="200" cy="235" r="14" stroke="#E4ECE6" stroke-width="2" opacity="0.7"/>
+  <path d="M200 227V243M193 235H207" stroke="#E4ECE6" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+</svg>
